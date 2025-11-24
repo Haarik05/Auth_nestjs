@@ -16,11 +16,11 @@ export class UserService{
          return 'Success'
     };
 
-    async findByEmail(email: string){
-        console.log("incoming email")
-        const respponse =  await this.userRepo.findOne({where: {username: email}});
-        console.log("the incomfing resposne ->>", respponse)
-        return respponse
+    async findByEmail(email: string): Promise<{userName: string, password: string } | null>{
+
+        const response =  await this.userRepo.findOne({where: {username: email}});
+        if(!response) return null;
+        return {userName: response?.username , password: response?.password }
     }
 
 }

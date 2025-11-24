@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import * as bcrypt from 'bcryptjs';
+import { generateToken } from "src/jwt.implementation";
 import { UserService } from "src/user/user.service";
 
 
@@ -15,7 +16,7 @@ export class AuthService{
         const hashedValue = await bcrypt.hash(password, 10);
         return await this.userService.createUser(email, hashedValue);     
     }
-    
+
     async login(email: string, password: string){
     try{
         const userData = await this.userService.findByEmail(email);
@@ -24,7 +25,8 @@ export class AuthService{
         const isMatched = await bcrypt.compare(password, userData.password);
         if(!isMatched) throw new Error(`Invalid password`);
 
-        return "Token"
+        const token =  await generateToken({username: email})
+        return {token}
     }catch(err){
         return err.message;
     }
